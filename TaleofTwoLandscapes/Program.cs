@@ -1,11 +1,8 @@
-using K4os.Hash.xxHash;
+using System.Diagnostics;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Fallout3;
 using Mutagen.Bethesda.Plugins;
-using Mutagen.Bethesda.Plugins.Cache;
 using Mutagen.Bethesda.Synthesis;
-using Noggog;
-using Noggog.StructuredStrings.CSharp;
 
 namespace TaleofTwoLandscapes;
 
@@ -78,7 +75,7 @@ public class Program
             "RootsBarrenWastes01 [LTEX:000357B4]=TTLRootsBarrenWastes01 [LTEX:1200082E]",
             "RootsBarrenWastesGrass01 [LTEX:0004316D]=TTLRootsBarrenWastesGrass01 [LTEX:12000837]",
             "ScrubBarrenWastes01 [LTEX:000357BE]=TTLScrubBarrenWastes01 [LTEX:12000833]",
-            "ScrubBarrenWastes01Sage [LTEX:00063A8C]=TTLScrubBarrenWastes01Sage [LTEX:12000839]"
+            "ScrubBarrenWastes01Sage [LTEX:00063A8C]=TTLScrubBarrenWastes01Sage [LTEX:12000839]",
         };
         const string startSentinel = "LTEX:";
         const string endSentinel = "]";
@@ -106,6 +103,9 @@ public class Program
             targetFormKey &= 0x00FFFFFF;
             Mappings[new FormKey(FNVMod, sourceFormKey)] = new FormKey(TTLMod, targetFormKey);
         }
+        // not in script - override empty textures with TTL textures
+        Mappings[ new FormKey(FNVMod, 0x00000000)] = new FormKey(FNVMod, 0x00015457);
+
     }
 
     public static void RunPatch(IPatcherState<IFallout3Mod, IFallout3ModGetter> state)
@@ -124,7 +124,7 @@ public class Program
             // Skip if not overridden
             if (landscape.ModKey == TTLMod)
             {
-                Console.WriteLine($"{landscape.Record.FormKey} is not overridden after TaleOfTwoLandscapes.esm");
+                Debug.WriteLine($"{landscape.Record.FormKey} is not overridden after TaleOfTwoLandscapes.esm");
                 ++unedited;
                 continue;
             }
@@ -141,7 +141,7 @@ public class Program
             }
             if (!ttlHasOverride)
             {
-                Console.WriteLine($"{landscape.Record.FormKey} is not overridden in TaleOfTwoLandscapes.esm");
+                Debug.WriteLine($"{landscape.Record.FormKey} is not overridden in TaleOfTwoLandscapes.esm");
                 ++outOfScope;
                 continue;
             }
