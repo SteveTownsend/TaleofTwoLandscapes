@@ -19,6 +19,7 @@ public class Program
     private static readonly Dictionary<FormKey, FormKey> Mappings = new();
     private static readonly ModKey FNVMod = new ModKey("FalloutNV", ModType.Master);
     private static readonly ModKey TTLMod = new ModKey("TaleOfTwoLandscapes", ModType.Master);
+    private static readonly FormKey EmptyTextureOverride = new FormKey(FNVMod, 0x00015457);
 
     private static void PrepareMappings()
     {
@@ -103,14 +104,12 @@ public class Program
             targetFormKey &= 0x00FFFFFF;
             Mappings[new FormKey(FNVMod, sourceFormKey)] = new FormKey(TTLMod, targetFormKey);
         }
-        // not in script - override empty textures with TTL textures
-        Mappings[ new FormKey(FNVMod, 0x00000000)] = new FormKey(FNVMod, 0x00015457);
-
     }
 
     public static void RunPatch(IPatcherState<IFallout3Mod, IFallout3ModGetter> state)
     {
         PrepareMappings();
+        var emptyTextureLink = state.LinkCache.Resolve<ILandscapeTextureGetter>(EmptyTextureOverride).ToLink();
 
         Console.WriteLine("Patches LANDscape records to conform to TTL conventions");
 
@@ -153,9 +152,15 @@ public class Program
                 ++layerIndex;
                 if (layer.Header is null)
                 {
-                    continue;
+                    if (newLandscape is null)
+                    {
+                        newLandscape = landscape.GetOrAddAsOverride(state.PatchMod);
+                    }
+                    // not in script - override empty texture with TTL's preferred texture
+                    newLandscape.Layers[layerIndex].Header!.Texture = emptyTextureLink;
+                    ++layerUpdates;
                 }
-                if (Mappings.TryGetValue(layer.Header.Texture.FormKey, out var newFormKey))
+                else if (Mappings.TryGetValue(layer.Header.Texture.FormKey, out var newFormKey))
                 {
                     Console.WriteLine($"Updating {landscape.Record.FormKey} layer {layerIndex} from {layer.Header.Texture.FormKey} to {newFormKey}");
                     if (newLandscape is null)
