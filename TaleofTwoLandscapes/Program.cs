@@ -1,6 +1,8 @@
+using K4os.Hash.xxHash;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Fallout3;
 using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Cache;
 using Mutagen.Bethesda.Synthesis;
 using Noggog;
 using Noggog.StructuredStrings.CSharp;
@@ -113,24 +115,34 @@ public class Program
         Console.WriteLine("Patches LANDscape records to conform to TTL conventions");
 
         var landscapeRecords = 0;
-        var skipped = 0;
+        var outOfScope = 0;
         var unedited = 0;
         var updated = 0;
         foreach (var landscape in state.LoadOrder.PriorityOrder.Landscape().WinningContextOverrides(state.LinkCache))
         {
             ++landscapeRecords;
-            // Only check TTL's in-scope LAND records
-            if (landscape.Record.FormKey.ModKey != TTLMod)
-            {
-                Console.WriteLine($"{landscape.Record.FormKey} does not originate from TaleOfTwoLandscapes.esm");
-                ++skipped;
-                continue;
-            }
             // Skip if not overridden
             if (landscape.ModKey == TTLMod)
             {
                 Console.WriteLine($"{landscape.Record.FormKey} is not overridden after TaleOfTwoLandscapes.esm");
                 ++unedited;
+                continue;
+            }
+            var landLink = state.LinkCache.Resolve<ILandscapeGetter>(landscape.Record.FormKey).ToLink();
+            // Ensure there is an override from TTL
+            bool ttlHasOverride = false;
+            foreach (var context in landLink.ResolveAllContexts<IFallout3Mod, IFallout3ModGetter, ILandscape, ILandscapeGetter>(state.LinkCache))
+            {
+                if (context.ModKey == TTLMod)
+                {
+                    ttlHasOverride = true;
+                    break;
+                }
+            }
+            if (!ttlHasOverride)
+            {
+                Console.WriteLine($"{landscape.Record.FormKey} is not overridden in TaleOfTwoLandscapes.esm");
+                ++outOfScope;
                 continue;
             }
             var layerUpdates = 0;
@@ -159,6 +171,6 @@ public class Program
         }
 
         Console.WriteLine("Total LAND records {0}, skipped {1}, unedited {2}, updated {3}",
-            landscapeRecords, skipped, unedited, updated);
+            landscapeRecords, outOfScope, unedited, updated);
     }
 }
