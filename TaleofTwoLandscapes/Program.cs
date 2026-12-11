@@ -146,21 +146,23 @@ public class Program
                 continue;
             }
             var layerUpdates = 0;
+            int layerIndex = -1;
             ILandscape newLandscape = null;
             foreach (var layer in landscape.Record.Layers)
             {
+                ++layerIndex;
                 if (layer.Header is null)
                 {
                     continue;
                 }
                 if (Mappings.TryGetValue(layer.Header.Texture.FormKey, out var newFormKey))
                 {
-                    Console.WriteLine($"Updating {landscape.Record.FormKey} layer {layer.Header.LayerNumber} from {layer.Header.Texture.FormKey} to {newFormKey:X8}");
+                    Console.WriteLine($"Updating {landscape.Record.FormKey} layer {layerIndex} from {layer.Header.Texture.FormKey} to {newFormKey}");
                     if (newLandscape is null)
                     {
                         newLandscape = landscape.GetOrAddAsOverride(state.PatchMod);
                     }
-                    newLandscape.Layers[layer.Header.LayerNumber].Header!.Texture = state.LinkCache.Resolve<ILandscapeTextureGetter>(newFormKey).ToLink();
+                    newLandscape.Layers[layerIndex].Header!.Texture = state.LinkCache.Resolve<ILandscapeTextureGetter>(newFormKey).ToLink();
                     ++layerUpdates;
                 }
             }
