@@ -154,7 +154,7 @@ public class Program
                 {
                     continue;
                 }
-                else if (layer.Header.Unused != 0x0)
+                else if (layer.Header.Texture.IsNull)
                 {
                     Console.WriteLine($"Setting {landscape.Record.FormKey} layer {layerIndex} to {UnusedTextureOverride}");
                     if (newLandscape is null)
