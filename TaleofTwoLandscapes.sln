@@ -1,0 +1,24 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.12.12405.243 stable
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{F3663636-2C86-4A62-B60B-3903BE0A0807}") = "TaleofTwoLandscapes", "TaleofTwoLandscapes\TaleofTwoLandscapes.csproj", "{F89A98ED-6138-48F4-99B6-F9753F3F84ED}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{F89A98ED-6138-48F4-99B6-F9753F3F84ED}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F89A98ED-6138-48F4-99B6-F9753F3F84ED}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F89A98ED-6138-48F4-99B6-F9753F3F84ED}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F89A98ED-6138-48F4-99B6-F9753F3F84ED}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {B0DAF8F4-A91A-4A12-8B9F-C1464AC2E1E0}
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,9 @@
+{
+  "Nickname": "TaleofTwoLandscapes",
+  "Visibility": "Hidden",
+  "OneLineDescription": "Tale of Two Landscapes xEdit Script Replacer",
+  "LongDescription": "Ensures LAND records are conformant to Tale of Two Landscapes texture conventions",
+  "PreferredAutoVersioning": "Default",
+  "RequiredMods": ["TaleOfTwoWastelands.esm", "TaleOfTwoLandscapes.esm"],
+  "TargetedReleases": []
+}
