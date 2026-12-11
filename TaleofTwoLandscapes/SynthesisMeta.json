@@ -1,6 +1,6 @@
 {
   "Nickname": "TaleofTwoLandscapes",
-  "Visibility": "Hidden",
+  "Visibility": "Visible",
   "OneLineDescription": "Tale of Two Landscapes xEdit Script Replacer",
   "LongDescription": "Ensures LAND records are conformant to Tale of Two Landscapes texture conventions",
   "PreferredAutoVersioning": "Default",
