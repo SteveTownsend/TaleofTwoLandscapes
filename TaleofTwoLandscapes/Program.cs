@@ -170,7 +170,7 @@ public class Program
             }
         }
 
-        Console.WriteLine("Total LAND records {0}, skipped {1}, unedited {2}, updated {3}",
+        Console.WriteLine("Total LAND records {0}, updated {3} (out of scope {1}, TTL has winning override {2})",
             landscapeRecords, outOfScope, unedited, updated);
     }
 }
