@@ -19,7 +19,7 @@ public class Program
     private static readonly Dictionary<FormKey, FormKey> Mappings = new();
     private static readonly ModKey FNVMod = new ModKey("FalloutNV", ModType.Master);
     private static readonly ModKey TTLMod = new ModKey("TaleOfTwoLandscapes", ModType.Master);
-    private static readonly FormKey EmptyTextureOverride = new FormKey(FNVMod, 0x00015457);
+    private static readonly FormKey UnusedTextureOverride = new FormKey(FNVMod, 0x00015457);
 
     private static void PrepareMappings()
     {
@@ -109,7 +109,7 @@ public class Program
     public static void RunPatch(IPatcherState<IFallout3Mod, IFallout3ModGetter> state)
     {
         PrepareMappings();
-        var emptyTextureLink = state.LinkCache.Resolve<ILandscapeTextureGetter>(EmptyTextureOverride).ToLink();
+        var unusedTextureOverrideLink = state.LinkCache.Resolve<ILandscapeTextureGetter>(UnusedTextureOverride).ToLink();
 
         Console.WriteLine("Patches LANDscape records to conform to TTL conventions");
 
@@ -152,12 +152,17 @@ public class Program
                 ++layerIndex;
                 if (layer.Header is null)
                 {
+                    continue;
+                }
+                else if (layer.Header.Unused != 0x0)
+                {
+                    Console.WriteLine($"Setting {landscape.Record.FormKey} layer {layerIndex} to {UnusedTextureOverride}");
                     if (newLandscape is null)
                     {
                         newLandscape = landscape.GetOrAddAsOverride(state.PatchMod);
                     }
                     // not in script - override empty texture with TTL's preferred texture
-                    newLandscape.Layers[layerIndex].Header!.Texture = emptyTextureLink;
+                    newLandscape.Layers[layerIndex].Header!.Texture = unusedTextureOverrideLink;
                     ++layerUpdates;
                 }
                 else if (Mappings.TryGetValue(layer.Header.Texture.FormKey, out var newFormKey))
